@@ -583,7 +583,6 @@
         # CS10 content-provider job.
         - openstack-s2i-content-provider:
             vars:
-              cifmw_install_yamls_sdk_version: v1.41.1
               s2i_ci_images:
                 - nova/nova-api
                 - nova/nova-compute
@@ -673,7 +672,6 @@
             required-projects:
               - github.com/openstack-k8s-operators/nova-operator
             vars:
-              cifmw_install_yamls_sdk_version: v1.41.1
               s2i_ci_images:
                 - nova/nova-api
                 - nova/nova-compute
