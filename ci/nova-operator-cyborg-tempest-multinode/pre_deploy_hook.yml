@@ -30,12 +30,12 @@
                   - install-certs
                   - cyborg-pci-sim
                   - ovn
-                  - neutron-metadata-custom
+                  - neutron-ovn-custom
                   - libvirt
                   - nova
                   - cyborg
                   - telemetry
-    - name: Create neutron-metadata-custom service
+    - name: Create neutron-ovn-custom service
       environment:
         KUBECONFIG: "{{ cifmw_openshift_kubeconfig }}"
         PATH: "{{ cifmw_path }}"
@@ -44,20 +44,20 @@
         apiVersion: dataplane.openstack.org/v1beta1
         kind: OpenStackDataPlaneService
         metadata:
-          name: neutron-metadata-custom
+          name: neutron-ovn-custom
           namespace: {{ cifmw_install_yamls_defaults['NAMESPACE'] }}
         spec:
           addCertMounts: false
           caCerts: combined-ca-bundle
           containerImageFields:
-          - EdpmNeutronMetadataAgentImage
+          - EdpmNeutronOvnAgentImage
           dataSources:
           - secretRef:
-              name: neutron-ovn-metadata-agent-neutron-config
+              name: neutron-ovn-agent-neutron-config
           - secretRef:
               name: nova-cell1-metadata-neutron-config
-          edpmServiceType: neutron-metadata
-          playbook: osp.edpm.neutron_metadata
+          edpmServiceType: neutron-ovn
+          playbook: osp.edpm.neutron_ovn
           tlsCerts:
             default:
               contents:
