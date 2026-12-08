@@ -490,6 +490,7 @@ var _ = Describe("Nova validation", func() {
 			ctx, k8sClient, unstructuredObj, func() error { return nil })
 
 		Expect(err).Should(Succeed())
+		DeferCleanup(th.DeleteInstance, unstructuredObj)
 	})
 	It("rejects ironic NovaCompute with replicas > 1", func() {
 		spec := GetDefaultNovaSpec()
