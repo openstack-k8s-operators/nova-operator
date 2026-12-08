@@ -39,6 +39,7 @@ import (
 // JSON marshalling complications with gophercloud v2's Service type that has
 // json:"-" on the ID field. It would required a custom type for the response.
 // keeping it for now.
+// DNM
 type Service struct {
 	// The binary name of the service.
 	Binary string `json:"binary"`
