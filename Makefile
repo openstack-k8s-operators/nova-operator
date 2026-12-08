@@ -144,7 +144,7 @@ golangci-lint:
 	test -s $(LOCALBIN)/golangci-lint || curl -sSfL https://golangci-lint.run/install.sh | sh -s $(GOLANGCI_LINT_VERSION)
 	$(LOCALBIN)/golangci-lint run --fix
 
-PROCS?=$(shell expr $(shell nproc --ignore 2) / 2)
+PROCS?=$(shell expr $(shell nproc --ignore 2) / 3)
 PROC_CMD = --procs ${PROCS}
 
 .PHONY: test
