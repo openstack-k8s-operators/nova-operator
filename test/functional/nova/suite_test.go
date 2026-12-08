@@ -37,6 +37,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
 	"k8s.io/client-go/kubernetes"
@@ -91,6 +92,31 @@ var (
 func TestAPIs(t *testing.T) {
 	RegisterFailHandler(Fail)
 	RunSpecs(t, "Controller Suite")
+}
+
+// Delete owners first so their reconcilers cannot recreate dependent CRs.
+var novaResourceKinds = []string{
+	"Nova", "NovaCell", "NovaAPI", "NovaCompute", "NovaConductor",
+	"NovaMetadata", "NovaNoVNCProxy", "NovaScheduler",
+}
+
+func listNovaResources(listCtx context.Context, namespace, kind string) (*metav1.PartialObjectMetadataList, error) {
+	list := &metav1.PartialObjectMetadataList{}
+	list.SetGroupVersionKind(novav1.GroupVersion.WithKind(kind + "List"))
+	err := k8sClient.List(listCtx, list, client.InNamespace(namespace))
+	return list, err
+}
+
+func assertNoRemainingNovaResources(namespace string) {
+	var remaining []string
+	for _, kind := range novaResourceKinds {
+		list, err := listNovaResources(ctx, namespace, kind)
+		Expect(err).NotTo(HaveOccurred(), "listing %s in %s", kind, namespace)
+		for _, item := range list.Items {
+			remaining = append(remaining, fmt.Sprintf("%s/%s", kind, item.Name))
+		}
+	}
+	Expect(remaining).To(BeEmpty(), "Nova resources remain after cleanup in namespace %s", namespace)
 }
 
 var _ = BeforeSuite(func() {
@@ -286,6 +312,11 @@ var _ = BeforeEach(func() {
 	// We still request the delete of the Namespace to properly cleanup if
 	// we run the test in an existing cluster.
 	DeferCleanup(th.DeleteNamespace, namespace)
+	// Check for leaked Nova* CRs the test case should have cleaned up. Leaking
+	// these CRs could trigger reconciles in the operator during later test
+	// cases causing interference or excessive logging that in turn leads to
+	// excessive memory usage.
+	DeferCleanup(assertNoRemainingNovaResources, namespace)
 
 	// We need to limit the length of the name of the Nova CR as the operator generates names
 	// for the sub CRs from this name as a prefix.
