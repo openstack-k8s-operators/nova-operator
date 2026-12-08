@@ -644,6 +644,17 @@
                 override-checkout: main
             vars: &s2i_content_provider_ip
               content_provider_registry_ip: '{{ s2i_content_provider_registry_ip }}'
+              # The parent jobs pin the published quay tempest image with the
+              # master-latest tag; that tag does not exist in the speculative
+              # content provider registry, so the tempest pod fails with
+              # "manifest unknown". Use the tempest image built by the s2i
+              # content provider job, tagged with this PR's build.
+              cifmw_test_operator_tempest_image: >-
+                {{
+                  s2i_content_provider_registry_ip ~ ':5001/' ~
+                  s2i_ci_content.namespace ~ '/openstack-tempest'
+                }}
+              cifmw_test_operator_tempest_image_tag: '{{ s2i_ci_content.tag }}'
             files:
               - ^containers/nova/
               - ^containers/placement/
