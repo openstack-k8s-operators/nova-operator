@@ -37,6 +37,7 @@ import (
 	keystonev1 "github.com/openstack-k8s-operators/keystone-operator/api/v1beta1"
 	condition "github.com/openstack-k8s-operators/lib-common/modules/common/condition"
 	novav1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
+	testhelpers "github.com/openstack-k8s-operators/nova-operator/test/functional/testhelpers"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -156,43 +157,7 @@ func CreateNova(name types.NamespacedName, spec map[string]any) client.Object {
 // controller-owned Nova* CRs in the instance's test namespace as envtest
 // does not have that garbage collector controller running.
 func DeleteInstanceWithDependents(instance client.Object) {
-	uid := instance.GetUID()
-	Expect(uid).NotTo(BeEmpty(), "cleanup requires the UID of the created instance")
-	namespace := instance.GetNamespace()
-
-	// Wait for each owner to disappear before looking for its dependents.
-	// This picks up children created while the owner was still reconciling.
-	owners := []client.Object{instance}
-	const maxCleanupDepth = 10
-	for depth := 0; len(owners) > 0 && depth < maxCleanupDepth; depth++ {
-		deletedOwners := make(map[types.UID]struct{}, len(owners))
-		for _, owner := range owners {
-			ownerUID := owner.GetUID()
-			current := owner.DeepCopyObject().(client.Object)
-			err := k8sClient.Get(ctx, client.ObjectKeyFromObject(owner), current)
-			Expect(client.IgnoreNotFound(err)).To(Succeed())
-			if err == nil && current.GetUID() == ownerUID {
-				th.DeleteInstance(current, client.Preconditions{UID: &ownerUID})
-			}
-			deletedOwners[ownerUID] = struct{}{}
-		}
-
-		owners = nil
-		for _, kind := range novaResourceKinds {
-			list, err := listNovaResources(ctx, namespace, kind)
-			Expect(err).NotTo(HaveOccurred(), "listing %s in %s", kind, namespace)
-			for _, item := range list.Items {
-				owner := metav1.GetControllerOfNoCopy(&item)
-				if owner == nil {
-					continue
-				}
-				if _, found := deletedOwners[owner.UID]; found {
-					item.SetGroupVersionKind(novav1.GroupVersion.WithKind(kind))
-					owners = append(owners, &item)
-				}
-			}
-		}
-	}
+	testhelpers.DeleteInstanceWithDependents(th, instance, novaResourceKinds)
 }
 
 func CreateNovaWithCell0(name types.NamespacedName) client.Object {
