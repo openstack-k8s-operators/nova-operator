@@ -123,7 +123,7 @@ var _ = Describe("CyborgConductor controller", func() {
 
 	When("CyborgConductor is created with a missing config secret", func() {
 		It("sets InputReady to False while waiting for the secret", func() {
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -151,7 +151,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -305,7 +305,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -352,7 +352,7 @@ var _ = Describe("CyborgConductor controller", func() {
 			topologyObj := CreateCyborgTopology(conductorNames.ConductorName.Namespace, "conductor-test-topo")
 			DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -406,7 +406,7 @@ var _ = Describe("CyborgConductor controller", func() {
 			topologyObj := CreateCyborgTopology(conductorNames.ConductorName.Namespace, "conductor-topo-update")
 			DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -475,7 +475,7 @@ var _ = Describe("CyborgConductor controller", func() {
 			)
 			DeferCleanup(k8sClient.Delete, ctx, caBundleSecret)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -534,7 +534,7 @@ var _ = Describe("CyborgConductor controller", func() {
 					conductorNames.ConfigSecretName, appCredID, appCredSecret),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -577,7 +577,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				}),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -607,7 +607,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -638,7 +638,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -669,7 +669,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{
@@ -719,7 +719,7 @@ var _ = Describe("CyborgConductor controller", func() {
 				CreateCyborgConductorConfigSecret(conductorNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgConductorCR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgConductorCR(
 				conductorNames.ConductorName,
 				cyborgv1beta1.CyborgConductorSpec{
 					CyborgConductorTemplate: cyborgv1beta1.CyborgConductorTemplate{

@@ -154,7 +154,7 @@ var _ = Describe("CyborgAPI controller", func() {
 
 	When("CyborgAPI is created with a missing config secret", func() {
 		It("sets InputReady to False while waiting for the secret", func() {
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -183,7 +183,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -432,7 +432,7 @@ var _ = Describe("CyborgAPI controller", func() {
 			)
 
 			publicURL := "http://cyborg-" + apiNames.APIName.Namespace + ".apps-crc.testing"
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -486,7 +486,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -659,7 +659,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -705,7 +705,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -750,7 +750,7 @@ var _ = Describe("CyborgAPI controller", func() {
 			topologyObj := CreateCyborgTopology(apiNames.APIName.Namespace, "api-test-topo")
 			DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -806,7 +806,7 @@ var _ = Describe("CyborgAPI controller", func() {
 			topologyObj := CreateCyborgTopology(apiNames.APIName.Namespace, "api-topo-update")
 			DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -877,7 +877,7 @@ var _ = Describe("CyborgAPI controller", func() {
 			)
 			DeferCleanup(k8sClient.Delete, ctx, caBundleSecret)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -937,7 +937,7 @@ var _ = Describe("CyborgAPI controller", func() {
 					apiNames.ConfigSecretName, appCredID, appCredSecret),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -981,7 +981,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				}),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1014,7 +1014,7 @@ var _ = Describe("CyborgAPI controller", func() {
 
 			DeferCleanup(k8sClient.Delete, ctx, th.CreateCABundleSecret(apiNames.CaBundleSecretName))
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1055,7 +1055,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1087,7 +1087,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1119,7 +1119,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1169,7 +1169,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				CreateCyborgAPIConfigSecret(apiNames.ConfigSecretName),
 			)
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1211,7 +1211,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				map[string][]byte{"wrong-key": []byte("some-data")},
 			))
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1257,7 +1257,7 @@ var _ = Describe("CyborgAPI controller", func() {
 				map[string][]byte{"wrong-key": []byte("some-data")},
 			))
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{
@@ -1303,7 +1303,7 @@ var _ = Describe("CyborgAPI controller", func() {
 			DeferCleanup(k8sClient.Delete, ctx, th.CreateCertSecret(apiNames.InternalCertSecretName))
 			DeferCleanup(k8sClient.Delete, ctx, th.CreateCertSecret(apiNames.PublicCertSecretName))
 
-			DeferCleanup(th.DeleteInstance, CreateCyborgAPICR(
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborgAPICR(
 				apiNames.APIName,
 				cyborgv1beta1.CyborgAPISpec{
 					CyborgAPITemplate: cyborgv1beta1.CyborgAPITemplate{

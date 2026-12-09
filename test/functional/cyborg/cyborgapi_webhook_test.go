@@ -78,7 +78,7 @@ var _ = Describe("CyborgAPI validation", func() {
 
 			if valid {
 				Expect(err).NotTo(HaveOccurred())
-				DeferCleanup(th.DeleteInstance, api)
+				DeferCleanup(DeleteInstanceWithDependents, api)
 			} else {
 				Expect(err).To(HaveOccurred())
 				Expect(err.Error()).To(ContainSubstring(
