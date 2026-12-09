@@ -152,6 +152,49 @@ func CreateNova(name types.NamespacedName, spec map[string]any) client.Object {
 	return th.CreateUnstructured(raw)
 }
 
+// DeleteInstanceWithDependents emulates k8s' garbage collection for
+// controller-owned Nova* CRs in the instance's test namespace as envtest
+// does not have that garbage collector controller running.
+func DeleteInstanceWithDependents(instance client.Object) {
+	uid := instance.GetUID()
+	Expect(uid).NotTo(BeEmpty(), "cleanup requires the UID of the created instance")
+	namespace := instance.GetNamespace()
+
+	// Wait for each owner to disappear before looking for its dependents.
+	// This picks up children created while the owner was still reconciling.
+	owners := []client.Object{instance}
+	const maxCleanupDepth = 10
+	for depth := 0; len(owners) > 0 && depth < maxCleanupDepth; depth++ {
+		deletedOwners := make(map[types.UID]struct{}, len(owners))
+		for _, owner := range owners {
+			ownerUID := owner.GetUID()
+			current := owner.DeepCopyObject().(client.Object)
+			err := k8sClient.Get(ctx, client.ObjectKeyFromObject(owner), current)
+			Expect(client.IgnoreNotFound(err)).To(Succeed())
+			if err == nil && current.GetUID() == ownerUID {
+				th.DeleteInstance(current, client.Preconditions{UID: &ownerUID})
+			}
+			deletedOwners[ownerUID] = struct{}{}
+		}
+
+		owners = nil
+		for _, kind := range novaResourceKinds {
+			list, err := listNovaResources(ctx, namespace, kind)
+			Expect(err).NotTo(HaveOccurred(), "listing %s in %s", kind, namespace)
+			for _, item := range list.Items {
+				owner := metav1.GetControllerOfNoCopy(&item)
+				if owner == nil {
+					continue
+				}
+				if _, found := deletedOwners[owner.UID]; found {
+					item.SetGroupVersionKind(novav1.GroupVersion.WithKind(kind))
+					owners = append(owners, &item)
+				}
+			}
+		}
+	}
+}
+
 func CreateNovaWithCell0(name types.NamespacedName) client.Object {
 	rawNova := map[string]any{
 		"apiVersion": "nova.openstack.org/v1beta1",
@@ -1076,7 +1119,7 @@ func CreateNovaWithNCellsAndEnsureReady(cellNumber int, novaNames *NovaNames) {
 	}
 
 	// Deploy Nova and simulate its dependencies
-	DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+	DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 	// DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 	novaNames.KeystoneAPIName = keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace)
 	DeferCleanup(keystone.DeleteKeystoneAPI, novaNames.KeystoneAPIName)

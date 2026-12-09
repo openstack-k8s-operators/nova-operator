@@ -48,6 +48,11 @@ var _ = Describe("Nova reconfiguration", func() {
 	})
 	When("cell1 is deleted", func() {
 		It("cell cr is deleted", func() {
+			// Remember the cell UID before Nova deletes it so envtest cleanup
+			// can still find the cell's dependents. This is only needed
+			// as in envtest we don't have the k8s' garbage collector.
+			DeferCleanup(DeleteInstanceWithDependents, GetNovaCell(cell1.CellCRName))
+
 			// Cells are created so NovaCellsDeletionCondition is set to
 			// True because there is no cell to delete
 			th.ExpectCondition(

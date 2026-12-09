@@ -112,7 +112,7 @@ var _ = Describe("Nova multi cell", func() {
 				"cluster": cell0.TransportURLName.Name,
 			}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 			memcachedSpecCell1 := infra.GetDefaultMemcachedSpec()
 			memcachedNamespace := types.NamespacedName{
@@ -702,7 +702,7 @@ var _ = Describe("Nova multi cell", func() {
 				"cluster": cell0.TransportURLName.Name,
 			}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 			memcachedSpec := infra.GetDefaultMemcachedSpec()
 
 			DeferCleanup(infra.DeleteMemcached, infra.CreateMemcached(novaNames.NovaName.Namespace, MemcachedInstance, memcachedSpec))
@@ -820,7 +820,7 @@ var _ = Describe("Nova multi cell", func() {
 				"cluster": cell0.TransportURLName.Name,
 			}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 			memcachedSpec := infra.GetDefaultMemcachedSpec()
 
 			DeferCleanup(infra.DeleteMemcached, infra.CreateMemcached(novaNames.NovaName.Namespace, MemcachedInstance, memcachedSpec))
@@ -889,7 +889,7 @@ var _ = Describe("Nova multi cell", func() {
 				"cluster": cell0.TransportURLName.Name,
 			}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 			memcachedSpec := infra.GetDefaultMemcachedSpec()
 
 			DeferCleanup(infra.DeleteMemcached, infra.CreateMemcached(novaNames.NovaName.Namespace, MemcachedInstance, memcachedSpec))
@@ -981,6 +981,12 @@ var _ = Describe("Nova multi cell deletion", func() {
 			cell2Account := mariadb.GetMariaDBAccount(cell2.MariaDBAccountName)
 			cell2Account.Spec.Secret = ""
 			Expect(k8sClient.Update(ctx, cell2Account)).To(Succeed())
+
+			// The cell3 will be successfully removed from the Nova CR.
+			// Normally that triggers k8s' garbage collector of the NovaCell
+			// CR, but not in envtest, so make sure the test case cleans that
+			// up after finishes
+			DeferCleanup(DeleteInstanceWithDependents, GetNovaCell(cell3.CellCRName))
 
 			Eventually(func(g Gomega) {
 				// remove from cells CR
