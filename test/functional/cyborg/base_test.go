@@ -28,6 +28,7 @@ import (
 	topologyv1 "github.com/openstack-k8s-operators/infra-operator/apis/topology/v1beta1"
 	condition "github.com/openstack-k8s-operators/lib-common/modules/common/condition"
 	cyborgv1beta1 "github.com/openstack-k8s-operators/nova-operator/api/cyborg/v1beta1"
+	testhelpers "github.com/openstack-k8s-operators/nova-operator/test/functional/testhelpers"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -121,6 +122,13 @@ func CreateCyborg(name types.NamespacedName, spec map[string]any) client.Object 
 		"spec": spec,
 	}
 	return th.CreateUnstructured(raw)
+}
+
+// DeleteInstanceWithDependents emulates k8s' garbage collection for
+// controller-owned Cyborg* CRs in the instance's test namespace as envtest
+// does not have that garbage collector controller running.
+func DeleteInstanceWithDependents(instance client.Object) {
+	testhelpers.DeleteInstanceWithDependents(th, instance, cyborgResourceKinds)
 }
 
 func GetCyborg(name types.NamespacedName) *cyborgv1beta1.Cyborg {
