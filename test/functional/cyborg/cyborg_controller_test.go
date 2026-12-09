@@ -1036,6 +1036,10 @@ var _ = Describe("Cyborg controller", func() {
 			DeferCleanup(keystone.DeleteKeystoneAPI, cyborgNames.KeystoneAPIName)
 
 			cyborg := CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec())
+			// The test case deletes this CR below. This registration cleans
+			// up its dependents, as envtest runs without the k8s garbage
+			// collector.
+			DeferCleanup(DeleteInstanceWithDependents, cyborg)
 
 			SimulateCyborgPrerequisitesReady(cyborgNames)
 
