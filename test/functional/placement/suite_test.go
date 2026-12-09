@@ -29,6 +29,7 @@ import (
 	"github.com/google/uuid"
 	. "github.com/onsi/ginkgo/v2" //revive:disable:dot-imports
 	. "github.com/onsi/gomega"    //revive:disable:dot-imports
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/scheme"
@@ -51,6 +52,7 @@ import (
 	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 	controllers "github.com/openstack-k8s-operators/nova-operator/internal/controller/placement"
 	webhookv1 "github.com/openstack-k8s-operators/nova-operator/internal/webhook/placement/v1beta1"
+	testhelpers "github.com/openstack-k8s-operators/nova-operator/test/functional/testhelpers"
 
 	keystone_test "github.com/openstack-k8s-operators/keystone-operator/api/test/helpers"
 	common_test "github.com/openstack-k8s-operators/lib-common/modules/common/test/helpers"
@@ -96,6 +98,15 @@ func TestAPIs(t *testing.T) {
 	RegisterFailHandler(Fail)
 
 	RunSpecs(t, "Controller Suite")
+}
+
+// Delete owners first so their reconcilers cannot recreate dependent CRs.
+var placementResourceKinds = []schema.GroupVersionKind{
+	placementv1.GroupVersion.WithKind("PlacementAPI"),
+}
+
+func assertNoRemainingPlacementResources(namespace string) {
+	testhelpers.AssertNoRemainingResources(th, namespace, placementResourceKinds)
 }
 
 var _ = BeforeSuite(func() {
@@ -242,6 +253,11 @@ var _ = BeforeEach(func() {
 	// We still request the delete of the Namespace to properly cleanup if
 	// we run the test in an existing cluster.
 	DeferCleanup(th.DeleteNamespace, namespace)
+	// Check for leaked Placement* CRs the test case should have cleaned up.
+	// Leaking these CRs could trigger reconciles in the operator during later
+	// test cases causing interference or excessive logging that in turn leads
+	// to excessive memory usage.
+	DeferCleanup(assertNoRemainingPlacementResources, namespace)
 
 	placementAPIName := types.NamespacedName{
 		Namespace: namespace,
