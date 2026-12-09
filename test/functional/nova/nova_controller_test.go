@@ -427,7 +427,7 @@ var _ = Describe("Nova controller", func() {
 			)
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 		})
 
 		It("is not Ready", func() {
@@ -472,7 +472,7 @@ var _ = Describe("Nova controller", func() {
 
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 
 		})
 
@@ -901,7 +901,7 @@ var _ = Describe("Nova controller", func() {
 			infra.SimulateMemcachedReady(novaNames.MemcachedNamespace)
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -973,7 +973,7 @@ var _ = Describe("Nova controller", func() {
 			infra.SimulateMemcachedReady(novaNames.MemcachedNamespace)
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -1043,7 +1043,7 @@ var _ = Describe("Nova controller", func() {
 			spec["cellTemplates"] = map[string]any{"cell0": cell0template}
 			spec["apiDatabaseInstance"] = novaNames.APIMariaDBDatabaseName.Name
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 		})
 
 		It("uses the correct hostnames to access the different DB services", func() {
@@ -1190,7 +1190,7 @@ var _ = Describe("Nova controller", func() {
 			infra.SimulateMemcachedReady(novaNames.MemcachedNamespace)
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 
 		})
 
@@ -1299,7 +1299,7 @@ var _ = Describe("Nova controller", func() {
 					"networkAttachments": []string{"internalapi"},
 				},
 			}
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, rawSpec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, rawSpec))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -1388,7 +1388,7 @@ var _ = Describe("Nova controller", func() {
 			spec["apiDatabaseAccount"] = novaNames.APIMariaDBDatabaseAccount.Name
 			spec["topologyRef"] = map[string]any{"name": "foo"}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -1466,7 +1466,7 @@ var _ = Describe("Nova controller", func() {
 			// We reference the global topology and is inherited by the sub components
 			spec["topologyRef"] = map[string]any{"name": topologyRef.Name}
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -1595,7 +1595,7 @@ var _ = Describe("Nova controller", func() {
 			// We reference the global topology and is inherited by the sub components
 			// except cell1 that has an override
 			spec["topologyRef"] = map[string]any{"name": topologyRefTopLevel.Name}
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 			memcachedSpec := infra.GetDefaultMemcachedSpec()
 			DeferCleanup(infra.DeleteMemcached, infra.CreateMemcached(novaNames.NovaName.Namespace, MemcachedInstance, memcachedSpec))
 			infra.SimulateMemcachedReady(novaNames.MemcachedNamespace)
@@ -1736,7 +1736,7 @@ var _ = Describe("Nova controller", func() {
 			spec["cellTemplates"] = map[string]any{"cell0": cell0}
 			// This nova is created without any container image is specified in
 			// the request
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 		})
 		It("has the expected container image defaults", func() {
 			novaDefault := GetNova(novaNames.NovaName)
@@ -1822,7 +1822,7 @@ var _ = Describe("Nova controller", func() {
 			spec["apiDatabaseInstance"] = novaNames.APIMariaDBDatabaseName.Name
 			spec["apiDatabaseAccount"] = accountName.Name
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -1940,7 +1940,7 @@ var _ = Describe("Nova controller", func() {
 			spec["cellTemplates"] = map[string]any{"cell0": cell0template}
 			spec["apiDatabaseInstance"] = novaNames.APIMariaDBDatabaseName.Name
 
-			DeferCleanup(th.DeleteInstance, CreateNova(novaNames.NovaName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNova(novaNames.NovaName, spec))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)
@@ -2073,7 +2073,7 @@ var _ = Describe("Nova controller without memcached", func() {
 		)
 		DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-		DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+		DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 		DeferCleanup(
 			k8sClient.Delete, ctx, CreateNovaSecret(novaNames.NovaName.Namespace, SecretName))
 		DeferCleanup(
@@ -2259,7 +2259,7 @@ var _ = Describe("application credentials", func() {
 					},
 				},
 			}
-			DeferCleanup(th.DeleteInstance, th.CreateUnstructured(rawNova))
+			DeferCleanup(DeleteInstanceWithDependents, th.CreateUnstructured(rawNova))
 		})
 
 		It("should add the consumer finalizer to the AC secret", func() {
@@ -2537,7 +2537,7 @@ var _ = Describe("Nova controller - transport URL secret rotation", func() {
 
 			DeferCleanup(keystone.DeleteKeystoneAPI, keystone.CreateKeystoneAPI(novaNames.NovaName.Namespace))
 
-			DeferCleanup(th.DeleteInstance, CreateNovaWithCell0(novaNames.NovaName))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaWithCell0(novaNames.NovaName))
 
 			keystone.SimulateKeystoneServiceReady(novaNames.KeystoneServiceName)
 			mariadb.SimulateMariaDBDatabaseCompleted(novaNames.APIMariaDBDatabaseName)

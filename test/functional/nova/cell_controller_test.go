@@ -65,7 +65,7 @@ var _ = Describe("NovaCell controller", func() {
 	})
 	When("A NovaCell CR instance is created without any input", func() {
 		BeforeEach(func() {
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
 		})
 
 		It("reports that input is not ready", func() {
@@ -111,7 +111,7 @@ var _ = Describe("NovaCell controller", func() {
 			DeferCleanup(k8sClient.Delete, ctx, mariadb.GetMariaDBDatabase(cell0.MariaDBDatabaseName))
 
 			DeferCleanup(k8sClient.Delete, ctx, CreateDefaultCellInternalSecret(cell0))
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
 		})
 
 		It("creates the NovaConductor and tracks its readiness", func() {
@@ -196,7 +196,7 @@ var _ = Describe("NovaCell controller", func() {
 			spec["novaComputeTemplates"] = map[string]any{
 				ironicComputeName: GetDefaultNovaComputeTemplate(),
 			}
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell1.CellCRName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell1.CellCRName, spec))
 		})
 
 		It("creates the NovaConductor and tracks its readiness", func() {
@@ -923,7 +923,7 @@ var _ = Describe("NovaCell controller", func() {
 			spec["noVNCProxyServiceTemplate"] = map[string]any{
 				"enabled": false,
 			}
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell2.CellCRName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell2.CellCRName, spec))
 		})
 
 		It("creates the compute config secret", func() {
@@ -1271,7 +1271,7 @@ var _ = Describe("NovaCell controller", func() {
 			DeferCleanup(k8sClient.Delete, ctx, mariadb.GetMariaDBDatabase(cell0.MariaDBDatabaseName))
 
 			DeferCleanup(k8sClient.Delete, ctx, CreateDefaultCellInternalSecret(cell0))
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell0.CellCRName, GetDefaultNovaCellSpec(cell0)))
 			th.SimulateJobSuccess(cell0.DBSyncJobName)
 
 			th.SimulateStatefulSetReplicaReady(cell0.ConductorStatefulSetName)
@@ -1367,7 +1367,7 @@ var _ = Describe("NovaCell controller", func() {
 			spec["metadataServiceTemplate"] = map[string]any{
 				"enabled": true,
 			}
-			DeferCleanup(th.DeleteInstance, CreateNovaCell(cell1.CellCRName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateNovaCell(cell1.CellCRName, spec))
 			th.SimulateJobSuccess(cell1.DBSyncJobName)
 			th.SimulateStatefulSetReplicaReady(cell1.ConductorStatefulSetName)
 			th.SimulateStatefulSetReplicaReady(cell1.NoVNCProxyStatefulSetName)
