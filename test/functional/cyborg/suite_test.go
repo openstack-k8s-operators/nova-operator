@@ -35,6 +35,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 
 	"k8s.io/client-go/kubernetes"
@@ -56,6 +57,7 @@ import (
 	cyborgv1beta1 "github.com/openstack-k8s-operators/nova-operator/api/cyborg/v1beta1"
 	controllers "github.com/openstack-k8s-operators/nova-operator/internal/controller/cyborg"
 	cyborgwebhookv1beta1 "github.com/openstack-k8s-operators/nova-operator/internal/webhook/cyborg/v1beta1"
+	testhelpers "github.com/openstack-k8s-operators/nova-operator/test/functional/testhelpers"
 
 	infra_test "github.com/openstack-k8s-operators/infra-operator/apis/test/helpers"
 	topologyv1 "github.com/openstack-k8s-operators/infra-operator/apis/topology/v1beta1"
@@ -85,6 +87,17 @@ var (
 func TestAPIs(t *testing.T) {
 	RegisterFailHandler(Fail)
 	RunSpecs(t, "Controller Suite")
+}
+
+// Delete owners first so their reconcilers cannot recreate dependent CRs.
+var cyborgResourceKinds = []schema.GroupVersionKind{
+	cyborgv1beta1.GroupVersion.WithKind("Cyborg"),
+	cyborgv1beta1.GroupVersion.WithKind("CyborgAPI"),
+	cyborgv1beta1.GroupVersion.WithKind("CyborgConductor"),
+}
+
+func assertNoRemainingCyborgResources(namespace string) {
+	testhelpers.AssertNoRemainingResources(th, namespace, cyborgResourceKinds)
 }
 
 var _ = BeforeSuite(func() {
@@ -262,6 +275,11 @@ var _ = BeforeEach(func() {
 	// We still request the delete of the Namespace to properly cleanup if
 	// we run the test in an existing cluster.
 	DeferCleanup(th.DeleteNamespace, namespace)
+	// Check for leaked Cyborg* CRs the test case should have cleaned up. Leaking
+	// these CRs could trigger reconciles in the operator during later test
+	// cases causing interference or excessive logging that in turn leads to
+	// excessive memory usage.
+	DeferCleanup(assertNoRemainingCyborgResources, namespace)
 
 	cyborgName := types.NamespacedName{
 		Namespace: namespace,
