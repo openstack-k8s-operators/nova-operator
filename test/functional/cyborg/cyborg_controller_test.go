@@ -153,7 +153,7 @@ var _ = Describe("Cyborg controller", func() {
 	When("a Cyborg CR is created with minimal spec", func() {
 		BeforeEach(func() {
 			DeferCleanup(
-				th.DeleteInstance,
+				DeleteInstanceWithDependents,
 				CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 			)
 		})
@@ -235,7 +235,7 @@ var _ = Describe("Cyborg controller", func() {
 			DeferCleanup(keystone.DeleteKeystoneAPI, cyborgNames.KeystoneAPIName)
 
 			DeferCleanup(
-				th.DeleteInstance,
+				DeleteInstanceWithDependents,
 				CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 			)
 		})
@@ -533,7 +533,7 @@ var _ = Describe("Cyborg controller", func() {
 			DeferCleanup(k8sClient.Delete, ctx, appCredSecret)
 
 			DeferCleanup(
-				th.DeleteInstance,
+				DeleteInstanceWithDependents,
 				CreateCyborg(
 					cyborgNames.CyborgName,
 					GetCyborgSpecWithTLSAndAppCred(apiTLSSecretName, caBundleSecretName, appCredSecretName),
@@ -876,7 +876,7 @@ var _ = Describe("Cyborg controller", func() {
 			DeferCleanup(keystone.DeleteKeystoneAPI, cyborgNames.KeystoneAPIName)
 
 			DeferCleanup(
-				th.DeleteInstance,
+				DeleteInstanceWithDependents,
 				CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 			)
 
@@ -945,7 +945,7 @@ var _ = Describe("Cyborg controller", func() {
 			spec["auth"] = map[string]any{
 				"applicationCredentialSecret": "nonexistent-appcred-secret",
 			}
-			DeferCleanup(th.DeleteInstance, CreateCyborg(cyborgNames.CyborgName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborg(cyborgNames.CyborgName, spec))
 		})
 
 		It("sets InputReady to False", func() {
@@ -996,7 +996,7 @@ var _ = Describe("Cyborg controller", func() {
 			spec["auth"] = map[string]any{
 				"applicationCredentialSecret": badAppCredSecretName,
 			}
-			DeferCleanup(th.DeleteInstance, CreateCyborg(cyborgNames.CyborgName, spec))
+			DeferCleanup(DeleteInstanceWithDependents, CreateCyborg(cyborgNames.CyborgName, spec))
 		})
 
 		It("sets InputReady to False", func() {
@@ -1036,6 +1036,10 @@ var _ = Describe("Cyborg controller", func() {
 			DeferCleanup(keystone.DeleteKeystoneAPI, cyborgNames.KeystoneAPIName)
 
 			cyborg := CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec())
+			// The test case deletes this CR below. This registration cleans
+			// up its dependents, as envtest runs without the k8s garbage
+			// collector.
+			DeferCleanup(DeleteInstanceWithDependents, cyborg)
 
 			SimulateCyborgPrerequisitesReady(cyborgNames)
 
@@ -1060,7 +1064,7 @@ var _ = Describe("Cyborg controller", func() {
 var _ = Describe("Cyborg defaults", func() {
 	It("sets all expected kubebuilder and webhook defaults", func() {
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 		)
 
@@ -1169,7 +1173,7 @@ var _ = Describe("Cyborg webhook validation", func() {
 
 			if valid {
 				Expect(err).NotTo(HaveOccurred())
-				DeferCleanup(th.DeleteInstance, unstructuredObj)
+				DeferCleanup(DeleteInstanceWithDependents, unstructuredObj)
 			} else {
 				Expect(err).To(HaveOccurred())
 				var statusError *k8s_errors.StatusError
@@ -1205,7 +1209,7 @@ var _ = Describe("Cyborg webhook validation", func() {
 			ctx, k8sClient, unstructuredObj, func() error { return nil })
 
 		Expect(err).Should(Succeed())
-		DeferCleanup(th.DeleteInstance, unstructuredObj)
+		DeferCleanup(DeleteInstanceWithDependents, unstructuredObj)
 	})
 })
 
@@ -1233,7 +1237,7 @@ var _ = Describe("Cyborg controller creates CyborgConductor", func() {
 
 	It("creates a CyborgConductor sub-CR with default values after dbsync", func() {
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1263,7 +1267,7 @@ var _ = Describe("Cyborg controller creates CyborgConductor", func() {
 		DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1288,7 +1292,7 @@ var _ = Describe("Cyborg controller creates CyborgConductor", func() {
 		DeferCleanup(k8sClient.Delete, ctx, conductorTopo)
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1316,7 +1320,7 @@ var _ = Describe("Cyborg controller creates CyborgConductor", func() {
 		}
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1347,7 +1351,7 @@ var _ = Describe("Cyborg controller creates CyborgConductor", func() {
 		}
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1383,7 +1387,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 
 	It("creates a CyborgAPI sub-CR with default values after dbsync", func() {
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1407,7 +1411,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 
 	It("updates ConductorServiceReadyCount in Cyborg status when the Conductor StatefulSet is ready", func() {
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1429,7 +1433,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 
 	It("updates APIServiceReadyCount in Cyborg status when the API StatefulSet is ready", func() {
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, GetDefaultCyborgSpec()),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1458,7 +1462,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 		DeferCleanup(k8sClient.Delete, ctx, topologyObj)
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1483,7 +1487,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 		DeferCleanup(k8sClient.Delete, ctx, apiTopo)
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1511,7 +1515,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 		}
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)
@@ -1542,7 +1546,7 @@ var _ = Describe("Cyborg controller creates CyborgAPI", func() {
 		}
 
 		DeferCleanup(
-			th.DeleteInstance,
+			DeleteInstanceWithDependents,
 			CreateCyborg(cyborgNames.CyborgName, spec),
 		)
 		SimulateCyborgPrerequisitesReady(cyborgNames)

@@ -37,7 +37,7 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 
 	"k8s.io/client-go/kubernetes"
@@ -59,6 +59,7 @@ import (
 	novav1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
 	controllers "github.com/openstack-k8s-operators/nova-operator/internal/controller/nova"
 	webhookv1beta1 "github.com/openstack-k8s-operators/nova-operator/internal/webhook/nova/v1beta1"
+	testhelpers "github.com/openstack-k8s-operators/nova-operator/test/functional/testhelpers"
 
 	infra_test "github.com/openstack-k8s-operators/infra-operator/apis/test/helpers"
 	topologyv1 "github.com/openstack-k8s-operators/infra-operator/apis/topology/v1beta1"
@@ -95,28 +96,19 @@ func TestAPIs(t *testing.T) {
 }
 
 // Delete owners first so their reconcilers cannot recreate dependent CRs.
-var novaResourceKinds = []string{
-	"Nova", "NovaCell", "NovaAPI", "NovaCompute", "NovaConductor",
-	"NovaMetadata", "NovaNoVNCProxy", "NovaScheduler",
-}
-
-func listNovaResources(listCtx context.Context, namespace, kind string) (*metav1.PartialObjectMetadataList, error) {
-	list := &metav1.PartialObjectMetadataList{}
-	list.SetGroupVersionKind(novav1.GroupVersion.WithKind(kind + "List"))
-	err := k8sClient.List(listCtx, list, client.InNamespace(namespace))
-	return list, err
+var novaResourceKinds = []schema.GroupVersionKind{
+	novav1.GroupVersion.WithKind("Nova"),
+	novav1.GroupVersion.WithKind("NovaCell"),
+	novav1.GroupVersion.WithKind("NovaAPI"),
+	novav1.GroupVersion.WithKind("NovaCompute"),
+	novav1.GroupVersion.WithKind("NovaConductor"),
+	novav1.GroupVersion.WithKind("NovaMetadata"),
+	novav1.GroupVersion.WithKind("NovaNoVNCProxy"),
+	novav1.GroupVersion.WithKind("NovaScheduler"),
 }
 
 func assertNoRemainingNovaResources(namespace string) {
-	var remaining []string
-	for _, kind := range novaResourceKinds {
-		list, err := listNovaResources(ctx, namespace, kind)
-		Expect(err).NotTo(HaveOccurred(), "listing %s in %s", kind, namespace)
-		for _, item := range list.Items {
-			remaining = append(remaining, fmt.Sprintf("%s/%s", kind, item.Name))
-		}
-	}
-	Expect(remaining).To(BeEmpty(), "Nova resources remain after cleanup in namespace %s", namespace)
+	testhelpers.AssertNoRemainingResources(th, namespace, novaResourceKinds)
 }
 
 var _ = BeforeSuite(func() {
