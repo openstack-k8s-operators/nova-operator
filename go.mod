@@ -10,12 +10,12 @@ require (
 	github.com/k8snetworkplumbingwg/network-attachment-definition-client v1.7.7
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
-	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261207161106-623ce316a434
-	github.com/openstack-k8s-operators/keystone-operator/api v0.6.1-0.20261205190505-0cccd17c47cd
+	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261211162552-7d44559e4e58
+	github.com/openstack-k8s-operators/keystone-operator/api v0.6.1-0.20261208120729-5b9876f9f080
 	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261207152910-009c9c508f8b
 	github.com/openstack-k8s-operators/lib-common/modules/openstack v0.6.1-0.20261207152910-009c9c508f8b
 	github.com/openstack-k8s-operators/lib-common/modules/test v0.6.1-0.20261207152910-009c9c508f8b
-	github.com/openstack-k8s-operators/mariadb-operator/api v0.6.1-0.20261205190749-8dda33d38d8b
+	github.com/openstack-k8s-operators/mariadb-operator/api v0.6.1-0.20261208070349-b1379cb22e10
 	github.com/openstack-k8s-operators/nova-operator/api v0.0.0-00010101000000-000000000000
 	go.uber.org/zap v1.28.0
 	golang.org/x/exp v0.0.0-20260611194520-c48552f49976
@@ -71,7 +71,7 @@ require (
 	github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/openshift/api v3.9.0+incompatible // indirect
-	github.com/openstack-k8s-operators/lib-common/modules/storage v0.6.1-0.20261128200918-753b8d1c1526 // indirect
+	github.com/openstack-k8s-operators/lib-common/modules/storage v0.6.1-0.20261207152910-009c9c508f8b // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/prometheus/client_golang v1.22.0 // indirect
 	github.com/prometheus/client_model v0.6.2 // indirect
