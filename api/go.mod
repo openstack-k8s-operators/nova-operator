@@ -4,8 +4,8 @@ go 1.26.10
 
 require (
 	github.com/google/go-cmp v0.7.0
-	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261118064744-5c00118ba512
-	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261120143313-344125315151
+	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261211134856-d33697753c5c
+	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261210075741-fca0758a014d
 	github.com/robfig/cron/v3 v3.0.1
 	k8s.io/api v0.33.13
 	k8s.io/apimachinery v0.33.13
