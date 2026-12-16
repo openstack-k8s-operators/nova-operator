@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novaschedulerlog = logf.Log.WithName("novascheduler-resource")
 
 // SetupNovaSchedulerWebhookWithManager registers the webhook for NovaScheduler in the manager.
 func SetupNovaSchedulerWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaScheduler{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaScheduler{}).
 		WithValidator(&NovaSchedulerCustomValidator{}).
 		WithDefaulter(&NovaSchedulerCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaSchedulerCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaSchedulerCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaScheduler] = &NovaSchedulerCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaScheduler.
-func (d *NovaSchedulerCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novascheduler, ok := obj.(*novav1beta1.NovaScheduler)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaScheduler object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaSchedulerCustomDefaulter) Default(_ context.Context, novascheduler *novav1beta1.NovaScheduler) error {
 	novaschedulerlog.Info("Defaulting for NovaScheduler", "name", novascheduler.GetName())
 
 	novascheduler.Default()
@@ -85,36 +76,24 @@ type NovaSchedulerCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaSchedulerCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaScheduler] = &NovaSchedulerCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaScheduler.
-func (v *NovaSchedulerCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novascheduler, ok := obj.(*novav1beta1.NovaScheduler)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaScheduler object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaSchedulerCustomValidator) ValidateCreate(_ context.Context, novascheduler *novav1beta1.NovaScheduler) (admission.Warnings, error) {
 	novaschedulerlog.Info("Validation for NovaScheduler upon creation", "name", novascheduler.GetName())
 
 	return novascheduler.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaScheduler.
-func (v *NovaSchedulerCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novascheduler, ok := newObj.(*novav1beta1.NovaScheduler)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaScheduler object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaSchedulerCustomValidator) ValidateUpdate(_ context.Context, oldObj, novascheduler *novav1beta1.NovaScheduler) (admission.Warnings, error) {
 	novaschedulerlog.Info("Validation for NovaScheduler upon update", "name", novascheduler.GetName())
 
 	return novascheduler.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaScheduler.
-func (v *NovaSchedulerCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novascheduler, ok := obj.(*novav1beta1.NovaScheduler)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaScheduler object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaSchedulerCustomValidator) ValidateDelete(_ context.Context, novascheduler *novav1beta1.NovaScheduler) (admission.Warnings, error) {
 	novaschedulerlog.Info("Validation for NovaScheduler upon deletion", "name", novascheduler.GetName())
 
 	return novascheduler.ValidateDelete()

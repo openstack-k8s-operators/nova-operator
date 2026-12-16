@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novanovncproxylog = logf.Log.WithName("novanovncproxy-resource")
 
 // SetupNovaNoVNCProxyWebhookWithManager registers the webhook for NovaNoVNCProxy in the manager.
 func SetupNovaNoVNCProxyWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaNoVNCProxy{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaNoVNCProxy{}).
 		WithValidator(&NovaNoVNCProxyCustomValidator{}).
 		WithDefaulter(&NovaNoVNCProxyCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaNoVNCProxyCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaNoVNCProxyCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaNoVNCProxy] = &NovaNoVNCProxyCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaNoVNCProxy.
-func (d *NovaNoVNCProxyCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novanovncproxy, ok := obj.(*novav1beta1.NovaNoVNCProxy)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaNoVNCProxy object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaNoVNCProxyCustomDefaulter) Default(_ context.Context, novanovncproxy *novav1beta1.NovaNoVNCProxy) error {
 	novanovncproxylog.Info("Defaulting for NovaNoVNCProxy", "name", novanovncproxy.GetName())
 
 	novanovncproxy.Default()
@@ -85,36 +76,24 @@ type NovaNoVNCProxyCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaNoVNCProxyCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaNoVNCProxy] = &NovaNoVNCProxyCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaNoVNCProxy.
-func (v *NovaNoVNCProxyCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novanovncproxy, ok := obj.(*novav1beta1.NovaNoVNCProxy)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaNoVNCProxy object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaNoVNCProxyCustomValidator) ValidateCreate(_ context.Context, novanovncproxy *novav1beta1.NovaNoVNCProxy) (admission.Warnings, error) {
 	novanovncproxylog.Info("Validation for NovaNoVNCProxy upon creation", "name", novanovncproxy.GetName())
 
 	return novanovncproxy.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaNoVNCProxy.
-func (v *NovaNoVNCProxyCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novanovncproxy, ok := newObj.(*novav1beta1.NovaNoVNCProxy)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaNoVNCProxy object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaNoVNCProxyCustomValidator) ValidateUpdate(_ context.Context, oldObj, novanovncproxy *novav1beta1.NovaNoVNCProxy) (admission.Warnings, error) {
 	novanovncproxylog.Info("Validation for NovaNoVNCProxy upon update", "name", novanovncproxy.GetName())
 
 	return novanovncproxy.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaNoVNCProxy.
-func (v *NovaNoVNCProxyCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novanovncproxy, ok := obj.(*novav1beta1.NovaNoVNCProxy)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaNoVNCProxy object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaNoVNCProxyCustomValidator) ValidateDelete(_ context.Context, novanovncproxy *novav1beta1.NovaNoVNCProxy) (admission.Warnings, error) {
 	novanovncproxylog.Info("Validation for NovaNoVNCProxy upon deletion", "name", novanovncproxy.GetName())
 
 	return novanovncproxy.ValidateDelete()
