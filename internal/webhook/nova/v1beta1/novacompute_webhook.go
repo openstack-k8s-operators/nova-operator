@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novacomputelog = logf.Log.WithName("novacompute-resource")
 
 // SetupNovaComputeWebhookWithManager registers the webhook for NovaCompute in the manager.
 func SetupNovaComputeWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaCompute{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaCompute{}).
 		WithValidator(&NovaComputeCustomValidator{}).
 		WithDefaulter(&NovaComputeCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaComputeCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaComputeCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaCompute] = &NovaComputeCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaCompute.
-func (d *NovaComputeCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novacompute, ok := obj.(*novav1beta1.NovaCompute)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaCompute object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaComputeCustomDefaulter) Default(_ context.Context, novacompute *novav1beta1.NovaCompute) error {
 	novacomputelog.Info("Defaulting for NovaCompute", "name", novacompute.GetName())
 
 	novacompute.Default()
@@ -85,36 +76,24 @@ type NovaComputeCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaComputeCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaCompute] = &NovaComputeCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaCompute.
-func (v *NovaComputeCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novacompute, ok := obj.(*novav1beta1.NovaCompute)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCompute object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaComputeCustomValidator) ValidateCreate(_ context.Context, novacompute *novav1beta1.NovaCompute) (admission.Warnings, error) {
 	novacomputelog.Info("Validation for NovaCompute upon creation", "name", novacompute.GetName())
 
 	return novacompute.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaCompute.
-func (v *NovaComputeCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novacompute, ok := newObj.(*novav1beta1.NovaCompute)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCompute object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaComputeCustomValidator) ValidateUpdate(_ context.Context, oldObj, novacompute *novav1beta1.NovaCompute) (admission.Warnings, error) {
 	novacomputelog.Info("Validation for NovaCompute upon update", "name", novacompute.GetName())
 
 	return novacompute.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaCompute.
-func (v *NovaComputeCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novacompute, ok := obj.(*novav1beta1.NovaCompute)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCompute object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaComputeCustomValidator) ValidateDelete(_ context.Context, novacompute *novav1beta1.NovaCompute) (admission.Warnings, error) {
 	novacomputelog.Info("Validation for NovaCompute upon deletion", "name", novacompute.GetName())
 
 	return novacompute.ValidateDelete()

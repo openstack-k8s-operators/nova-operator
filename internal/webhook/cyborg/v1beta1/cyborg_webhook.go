@@ -20,12 +20,9 @@ package v1beta1
 import (
 	"context"
 	"errors"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	cyborgv1beta1 "github.com/openstack-k8s-operators/nova-operator/api/cyborg/v1beta1"
@@ -40,7 +37,7 @@ var (
 
 // SetupCyborgWebhookWithManager registers the webhook for Cyborg in the manager.
 func SetupCyborgWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&cyborgv1beta1.Cyborg{}).
+	return ctrl.NewWebhookManagedBy(mgr, &cyborgv1beta1.Cyborg{}).
 		WithValidator(&CyborgCustomValidator{}).
 		WithDefaulter(&CyborgCustomDefaulter{}).
 		Complete()
@@ -51,14 +48,10 @@ func SetupCyborgWebhookWithManager(mgr ctrl.Manager) error {
 // CyborgCustomDefaulter implements webhook.CustomDefaulter for the Cyborg type.
 type CyborgCustomDefaulter struct{}
 
-var _ webhook.CustomDefaulter = &CyborgCustomDefaulter{}
+var _ admission.Defaulter[*cyborgv1beta1.Cyborg] = &CyborgCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind Cyborg.
-func (d *CyborgCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	cyborg, ok := obj.(*cyborgv1beta1.Cyborg)
-	if !ok {
-		return fmt.Errorf("%w: expected a Cyborg object but got %T", errUnexpectedCyborgObjectType, obj)
-	}
+func (d *CyborgCustomDefaulter) Default(_ context.Context, cyborg *cyborgv1beta1.Cyborg) error {
 	cyborglog.Info("Defaulting for Cyborg", "name", cyborg.GetName())
 
 	cyborg.Default()
@@ -71,36 +64,24 @@ func (d *CyborgCustomDefaulter) Default(_ context.Context, obj runtime.Object) e
 // CyborgCustomValidator implements webhook.CustomValidator for the Cyborg type.
 type CyborgCustomValidator struct{}
 
-var _ webhook.CustomValidator = &CyborgCustomValidator{}
+var _ admission.Validator[*cyborgv1beta1.Cyborg] = &CyborgCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type Cyborg.
-func (v *CyborgCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	cyborg, ok := obj.(*cyborgv1beta1.Cyborg)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a Cyborg object but got %T", errUnexpectedCyborgObjectType, obj)
-	}
+func (v *CyborgCustomValidator) ValidateCreate(_ context.Context, cyborg *cyborgv1beta1.Cyborg) (admission.Warnings, error) {
 	cyborglog.Info("Validation for Cyborg upon creation", "name", cyborg.GetName())
 
 	return cyborg.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type Cyborg.
-func (v *CyborgCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	cyborg, ok := newObj.(*cyborgv1beta1.Cyborg)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a Cyborg object for the newObj but got %T", errUnexpectedCyborgObjectType, newObj)
-	}
+func (v *CyborgCustomValidator) ValidateUpdate(_ context.Context, oldObj, cyborg *cyborgv1beta1.Cyborg) (admission.Warnings, error) {
 	cyborglog.Info("Validation for Cyborg upon update", "name", cyborg.GetName())
 
 	return cyborg.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type Cyborg.
-func (v *CyborgCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	cyborg, ok := obj.(*cyborgv1beta1.Cyborg)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a Cyborg object but got %T", errUnexpectedCyborgObjectType, obj)
-	}
+func (v *CyborgCustomValidator) ValidateDelete(_ context.Context, cyborg *cyborgv1beta1.Cyborg) (admission.Warnings, error) {
 	cyborglog.Info("Validation for Cyborg upon deletion", "name", cyborg.GetName())
 
 	return cyborg.ValidateDelete()

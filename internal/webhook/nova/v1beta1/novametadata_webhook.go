@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novametadatalog = logf.Log.WithName("novametadata-resource")
 
 // SetupNovaMetadataWebhookWithManager registers the webhook for NovaMetadata in the manager.
 func SetupNovaMetadataWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaMetadata{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaMetadata{}).
 		WithValidator(&NovaMetadataCustomValidator{}).
 		WithDefaulter(&NovaMetadataCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaMetadataCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaMetadataCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaMetadata] = &NovaMetadataCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaMetadata.
-func (d *NovaMetadataCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novametadata, ok := obj.(*novav1beta1.NovaMetadata)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaMetadata object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaMetadataCustomDefaulter) Default(_ context.Context, novametadata *novav1beta1.NovaMetadata) error {
 	novametadatalog.Info("Defaulting for NovaMetadata", "name", novametadata.GetName())
 
 	novametadata.Default()
@@ -85,36 +76,24 @@ type NovaMetadataCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaMetadataCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaMetadata] = &NovaMetadataCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaMetadata.
-func (v *NovaMetadataCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novametadata, ok := obj.(*novav1beta1.NovaMetadata)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaMetadata object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaMetadataCustomValidator) ValidateCreate(_ context.Context, novametadata *novav1beta1.NovaMetadata) (admission.Warnings, error) {
 	novametadatalog.Info("Validation for NovaMetadata upon creation", "name", novametadata.GetName())
 
 	return novametadata.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaMetadata.
-func (v *NovaMetadataCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novametadata, ok := newObj.(*novav1beta1.NovaMetadata)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaMetadata object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaMetadataCustomValidator) ValidateUpdate(_ context.Context, oldObj, novametadata *novav1beta1.NovaMetadata) (admission.Warnings, error) {
 	novametadatalog.Info("Validation for NovaMetadata upon update", "name", novametadata.GetName())
 
 	return novametadata.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaMetadata.
-func (v *NovaMetadataCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novametadata, ok := obj.(*novav1beta1.NovaMetadata)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaMetadata object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaMetadataCustomValidator) ValidateDelete(_ context.Context, novametadata *novav1beta1.NovaMetadata) (admission.Warnings, error) {
 	novametadatalog.Info("Validation for NovaMetadata upon deletion", "name", novametadata.GetName())
 
 	return novametadata.ValidateDelete()

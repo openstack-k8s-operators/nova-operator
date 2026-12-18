@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novaconductorlog = logf.Log.WithName("novaconductor-resource")
 
 // SetupNovaConductorWebhookWithManager registers the webhook for NovaConductor in the manager.
 func SetupNovaConductorWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaConductor{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaConductor{}).
 		WithValidator(&NovaConductorCustomValidator{}).
 		WithDefaulter(&NovaConductorCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaConductorCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaConductorCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaConductor] = &NovaConductorCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaConductor.
-func (d *NovaConductorCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novaconductor, ok := obj.(*novav1beta1.NovaConductor)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaConductor object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaConductorCustomDefaulter) Default(_ context.Context, novaconductor *novav1beta1.NovaConductor) error {
 	novaconductorlog.Info("Defaulting for NovaConductor", "name", novaconductor.GetName())
 
 	novaconductor.Default()
@@ -85,36 +76,24 @@ type NovaConductorCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaConductorCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaConductor] = &NovaConductorCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaConductor.
-func (v *NovaConductorCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novaconductor, ok := obj.(*novav1beta1.NovaConductor)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaConductor object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaConductorCustomValidator) ValidateCreate(_ context.Context, novaconductor *novav1beta1.NovaConductor) (admission.Warnings, error) {
 	novaconductorlog.Info("Validation for NovaConductor upon creation", "name", novaconductor.GetName())
 
 	return novaconductor.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaConductor.
-func (v *NovaConductorCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novaconductor, ok := newObj.(*novav1beta1.NovaConductor)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaConductor object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaConductorCustomValidator) ValidateUpdate(_ context.Context, oldObj, novaconductor *novav1beta1.NovaConductor) (admission.Warnings, error) {
 	novaconductorlog.Info("Validation for NovaConductor upon update", "name", novaconductor.GetName())
 
 	return novaconductor.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaConductor.
-func (v *NovaConductorCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novaconductor, ok := obj.(*novav1beta1.NovaConductor)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaConductor object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaConductorCustomValidator) ValidateDelete(_ context.Context, novaconductor *novav1beta1.NovaConductor) (admission.Warnings, error) {
 	novaconductorlog.Info("Validation for NovaConductor upon deletion", "name", novaconductor.GetName())
 
 	return novaconductor.ValidateDelete()

@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novacelllog = logf.Log.WithName("novacell-resource")
 
 // SetupNovaCellWebhookWithManager registers the webhook for NovaCell in the manager.
 func SetupNovaCellWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaCell{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaCell{}).
 		WithValidator(&NovaCellCustomValidator{}).
 		WithDefaulter(&NovaCellCustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaCellCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaCellCustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaCell] = &NovaCellCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaCell.
-func (d *NovaCellCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novacell, ok := obj.(*novav1beta1.NovaCell)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaCell object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaCellCustomDefaulter) Default(_ context.Context, novacell *novav1beta1.NovaCell) error {
 	novacelllog.Info("Defaulting for NovaCell", "name", novacell.GetName())
 
 	novacell.Default()
@@ -85,36 +76,24 @@ type NovaCellCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaCellCustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaCell] = &NovaCellCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaCell.
-func (v *NovaCellCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novacell, ok := obj.(*novav1beta1.NovaCell)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCell object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaCellCustomValidator) ValidateCreate(_ context.Context, novacell *novav1beta1.NovaCell) (admission.Warnings, error) {
 	novacelllog.Info("Validation for NovaCell upon creation", "name", novacell.GetName())
 
 	return novacell.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaCell.
-func (v *NovaCellCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novacell, ok := newObj.(*novav1beta1.NovaCell)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCell object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaCellCustomValidator) ValidateUpdate(_ context.Context, oldObj, novacell *novav1beta1.NovaCell) (admission.Warnings, error) {
 	novacelllog.Info("Validation for NovaCell upon update", "name", novacell.GetName())
 
 	return novacell.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaCell.
-func (v *NovaCellCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novacell, ok := obj.(*novav1beta1.NovaCell)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaCell object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaCellCustomValidator) ValidateDelete(_ context.Context, novacell *novav1beta1.NovaCell) (admission.Warnings, error) {
 	novacelllog.Info("Validation for NovaCell upon deletion", "name", novacell.GetName())
 
 	return novacell.ValidateDelete()

@@ -18,16 +18,12 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	novav1beta1 "github.com/openstack-k8s-operators/nova-operator/api/nova/v1beta1"
-	internalcommon "github.com/openstack-k8s-operators/nova-operator/internal/common"
 )
 
 // nolint:unused
@@ -36,7 +32,7 @@ var novaapilog = logf.Log.WithName("novaapi-resource")
 
 // SetupNovaAPIWebhookWithManager registers the webhook for NovaAPI in the manager.
 func SetupNovaAPIWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&novav1beta1.NovaAPI{}).
+	return ctrl.NewWebhookManagedBy(mgr, &novav1beta1.NovaAPI{}).
 		WithValidator(&NovaAPICustomValidator{}).
 		WithDefaulter(&NovaAPICustomDefaulter{}).
 		Complete()
@@ -55,15 +51,10 @@ type NovaAPICustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &NovaAPICustomDefaulter{}
+var _ admission.Defaulter[*novav1beta1.NovaAPI] = &NovaAPICustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind NovaAPI.
-func (d *NovaAPICustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	novaapi, ok := obj.(*novav1beta1.NovaAPI)
-
-	if !ok {
-		return fmt.Errorf("expected a NovaAPI object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (d *NovaAPICustomDefaulter) Default(_ context.Context, novaapi *novav1beta1.NovaAPI) error {
 	novaapilog.Info("Defaulting for NovaAPI", "name", novaapi.GetName())
 
 	novaapi.Default()
@@ -85,36 +76,24 @@ type NovaAPICustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &NovaAPICustomValidator{}
+var _ admission.Validator[*novav1beta1.NovaAPI] = &NovaAPICustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type NovaAPI.
-func (v *NovaAPICustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novaapi, ok := obj.(*novav1beta1.NovaAPI)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaAPI object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaAPICustomValidator) ValidateCreate(_ context.Context, novaapi *novav1beta1.NovaAPI) (admission.Warnings, error) {
 	novaapilog.Info("Validation for NovaAPI upon creation", "name", novaapi.GetName())
 
 	return novaapi.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type NovaAPI.
-func (v *NovaAPICustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	novaapi, ok := newObj.(*novav1beta1.NovaAPI)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaAPI object for the newObj but got %T: %w", newObj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaAPICustomValidator) ValidateUpdate(_ context.Context, oldObj, novaapi *novav1beta1.NovaAPI) (admission.Warnings, error) {
 	novaapilog.Info("Validation for NovaAPI upon update", "name", novaapi.GetName())
 
 	return novaapi.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type NovaAPI.
-func (v *NovaAPICustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	novaapi, ok := obj.(*novav1beta1.NovaAPI)
-	if !ok {
-		return nil, fmt.Errorf("expected a NovaAPI object but got %T: %w", obj, internalcommon.ErrUnexpectedObjectType)
-	}
+func (v *NovaAPICustomValidator) ValidateDelete(_ context.Context, novaapi *novav1beta1.NovaAPI) (admission.Warnings, error) {
 	novaapilog.Info("Validation for NovaAPI upon deletion", "name", novaapi.GetName())
 
 	return novaapi.ValidateDelete()

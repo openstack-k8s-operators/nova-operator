@@ -18,12 +18,9 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	cyborgv1beta1 "github.com/openstack-k8s-operators/nova-operator/api/cyborg/v1beta1"
@@ -34,7 +31,7 @@ var cyborgapilog = logf.Log.WithName("cyborgapi-resource")
 
 // SetupCyborgAPIWebhookWithManager registers the webhook for CyborgAPI in the manager.
 func SetupCyborgAPIWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&cyborgv1beta1.CyborgAPI{}).
+	return ctrl.NewWebhookManagedBy(mgr, &cyborgv1beta1.CyborgAPI{}).
 		WithValidator(&CyborgAPICustomValidator{}).
 		Complete()
 }
@@ -44,36 +41,24 @@ func SetupCyborgAPIWebhookWithManager(mgr ctrl.Manager) error {
 // CyborgAPICustomValidator implements webhook.CustomValidator for the CyborgAPI type.
 type CyborgAPICustomValidator struct{}
 
-var _ webhook.CustomValidator = &CyborgAPICustomValidator{}
+var _ admission.Validator[*cyborgv1beta1.CyborgAPI] = &CyborgAPICustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type CyborgAPI.
-func (v *CyborgAPICustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	cyborgapi, ok := obj.(*cyborgv1beta1.CyborgAPI)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a CyborgAPI object but got %T", errUnexpectedCyborgObjectType, obj)
-	}
+func (v *CyborgAPICustomValidator) ValidateCreate(_ context.Context, cyborgapi *cyborgv1beta1.CyborgAPI) (admission.Warnings, error) {
 	cyborgapilog.Info("Validation for CyborgAPI upon creation", "name", cyborgapi.GetName())
 
 	return cyborgapi.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type CyborgAPI.
-func (v *CyborgAPICustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	cyborgapi, ok := newObj.(*cyborgv1beta1.CyborgAPI)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a CyborgAPI object for the newObj but got %T", errUnexpectedCyborgObjectType, newObj)
-	}
+func (v *CyborgAPICustomValidator) ValidateUpdate(_ context.Context, oldObj, cyborgapi *cyborgv1beta1.CyborgAPI) (admission.Warnings, error) {
 	cyborgapilog.Info("Validation for CyborgAPI upon update", "name", cyborgapi.GetName())
 
 	return cyborgapi.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type CyborgAPI.
-func (v *CyborgAPICustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	cyborgapi, ok := obj.(*cyborgv1beta1.CyborgAPI)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected a CyborgAPI object but got %T", errUnexpectedCyborgObjectType, obj)
-	}
+func (v *CyborgAPICustomValidator) ValidateDelete(_ context.Context, cyborgapi *cyborgv1beta1.CyborgAPI) (admission.Warnings, error) {
 	cyborgapilog.Info("Validation for CyborgAPI upon deletion", "name", cyborgapi.GetName())
 
 	return cyborgapi.ValidateDelete()
