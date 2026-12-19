@@ -10,11 +10,11 @@ require (
 	github.com/k8snetworkplumbingwg/network-attachment-definition-client v1.7.7
 	github.com/onsi/ginkgo/v2 v2.33.0
 	github.com/onsi/gomega v1.43.1
-	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261020055343-66a79fe1e289
+	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261216100927-ea46e1c2fb20
 	github.com/openstack-k8s-operators/keystone-operator/api v0.6.1-0.20261102201431-697ee743dc30
-	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261001134834-c55d623872db
-	github.com/openstack-k8s-operators/lib-common/modules/openstack v0.6.1-0.20261001134834-c55d623872db
-	github.com/openstack-k8s-operators/lib-common/modules/test v0.6.1-0.20261001134834-c55d623872db
+	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261218142238-db3f5e6ba6c5
+	github.com/openstack-k8s-operators/lib-common/modules/openstack v0.6.1-0.20261218142238-db3f5e6ba6c5
+	github.com/openstack-k8s-operators/lib-common/modules/test v0.6.1-0.20261218142238-db3f5e6ba6c5
 	github.com/openstack-k8s-operators/mariadb-operator/api v0.6.1-0.20261025095536-4d28a9227d9c
 	github.com/openstack-k8s-operators/nova-operator/api v0.0.0-00010101000000-000000000000
 	go.uber.org/zap v1.28.0
