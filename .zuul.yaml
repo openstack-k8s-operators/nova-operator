@@ -447,6 +447,27 @@
               whitebox_tempest_plugin.api.compute.test_vtpm.VTPMTest.test_vtpm_live_migration_secret_security_host
 
 - job:
+    name: nova-operator-tempest-multinode-s2i-rhel-10
+    parent: nova-operator-tempest-multinode-s2i
+    # The parent chain pins the CentOS 10 nodeset. This job replaces it.
+    # Requires the ci-framework nodeset
+    # rhel-10-2-2x-rhel-10-2-crc-cloud-ocp-4-22-1-3xl.
+    nodeset: rhel-10-2-2x-rhel-10-2-crc-cloud-ocp-4-22-1-3xl
+    description: |
+      RHEL 10.2 s2i Tempest and whitebox run. Same suite as
+      nova-operator-tempest-multinode-s2i. The nodes boot from the
+      RHEL 10.2 image. Repo-setup still uses the CentOS 10 scenario
+      because DLRN does not publish rhel10-master. A nova-operator
+      pull request does not run this job.
+    vars:
+      # Replaces the parent's cifmw_extras list. Keep the CentOS 10
+      # repo-setup files. centos10-master is the EL 10 hash DLRN publishes.
+      cifmw_extras:
+        - "@scenarios/centos-10/base.yml"
+        - "@scenarios/centos-10/multinode-ci.yml"
+        - "@{{ ansible_user_dir }}/{{ zuul.projects['github.com/openstack-k8s-operators/nova-operator'].src_dir }}/ci/nova-operator-tempest-multinode/ci_fw_vars.yaml"
+
+- job:
     name: nova-operator-tempest-multinode-ceph-s2i
     parent: nova-operator-tempest-multinode-ceph
     description: |
@@ -681,6 +702,7 @@
               - s2i-openstack-container-content-provider
               - s2i-openstack-container-consumer-smoke
         - nova-operator-tempest-multinode-ceph-s2i: *s2i_nova_job
+        - nova-operator-tempest-multinode-s2i-rhel-10: *s2i_nova_job
         - nova-operator-cyborg-tempest-multinode:
             voting: false
             required-projects: *s2i_required_projects
